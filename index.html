@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KIT化学ロードマップ">
+<meta name="theme-color" content="#0E1117">
+<title>KIT 化学・数学 学習ロードマップ</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0E1117;--text:#DDE1EA;--muted:#666;
+  --accent:#FB923C;--accent2:#FBBF24;
+  --math:#38BDF8;--inorg:#A78BFA;--anal:#34D399;
+  --org:#FB923C;--phys:#F472B6;--res:#FBBF24;
+  --border:rgba(255,255,255,0.07);--surface:rgba(255,255,255,0.03);
+}
+body{background:var(--bg);color:var(--text);font-family:'Hiragino Kaku Gothic ProN','Hiragino Sans',sans-serif;min-height:100dvh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='50' height='44'%3E%3Cpolygon points='25,2 48,14 48,30 25,42 2,30 2,14' fill='none' stroke='%23ffffff05' stroke-width='1'/%3E%3C/svg%3E");background-size:50px 44px;pointer-events:none;z-index:0}
+#app{position:relative;z-index:1}
+.header{background:linear-gradient(180deg,#131820 0%,rgba(14,17,23,0)100%);padding:48px 16px 16px;border-bottom:1px solid var(--border);position:sticky;top:0;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);z-index:100}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.header-meta{font-size:9px;letter-spacing:3px;color:var(--accent);margin-bottom:4px}
+.header-title{font-size:19px;font-weight:700;line-height:1.3;color:#fff}
+.header-title span{color:var(--accent)}
+.header-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.header-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex-shrink:0}
+.save-badge{font-size:9px;letter-spacing:1px;padding:4px 9px;border-radius:20px;border:1px solid}
+.save-saved{color:#34D399;border-color:rgba(52,211,153,0.3);background:rgba(52,211,153,0.08)}
+.save-saving{color:#FBBF24;border-color:rgba(251,191,36,0.3);background:rgba(251,191,36,0.08)}
+.btn-sm{font-size:9px;padding:4px 9px;border-radius:20px;border:1px solid rgba(239,68,68,0.3);background:rgba(239,68,68,0.08);color:#F87171;cursor:pointer;font-family:inherit}
+.prog-row{display:flex;align-items:center;gap:10px;margin-top:12px}
+.prog-track{flex:1;height:5px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:3px;transition:width .5s ease}
+.prog-label{font-size:11px;color:var(--accent);white-space:nowrap}
+.prog-hours{font-size:11px;color:var(--math);white-space:nowrap}
+.chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:9px;border-radius:20px;padding:3px 9px;border:1px solid;white-space:nowrap}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--border);padding:0 4px;background:var(--bg);z-index:99}
+.tabs::-webkit-scrollbar{display:none}
+.tab{background:none;border:none;cursor:pointer;font-size:12px;padding:11px 14px;white-space:nowrap;flex-shrink:0;border-bottom:2px solid transparent;color:var(--muted);transition:all .2s;font-family:inherit}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.content{padding:18px 14px 90px;max-width:600px;margin:0 auto}
+.tab-pane{display:none}
+.tab-pane.active{display:block}
+.banner{background:linear-gradient(135deg,rgba(251,146,60,0.1),rgba(251,191,36,0.05));border:1px solid rgba(251,146,60,0.25);border-radius:10px;padding:12px 14px;margin-bottom:18px;display:flex;gap:10px}
+.banner-emoji{font-size:18px;flex-shrink:0;padding-top:2px}
+.banner-title{color:var(--accent);font-size:11px;font-weight:bold;margin-bottom:4px}
+.banner-body{color:#999;font-size:11px;line-height:1.7}
+.banner-body strong{color:var(--text)}
+.phase-wrap{display:flex;margin-bottom:8px}
+.timeline{display:flex;flex-direction:column;align-items:center;margin-right:12px;padding-top:13px;width:30px;flex-shrink:0}
+.tl-dot{width:30px;height:30px;border-radius:50%;border:2px solid rgba(251,146,60,0.35);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:bold;flex-shrink:0;transition:all .3s}
+.tl-line{width:1px;flex:1;background:rgba(251,146,60,0.15);margin-top:4px;min-height:20px}
+.phase-card{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:4px;min-width:0;transition:border-color .3s}
+.phase-card.open{border-color:rgba(251,146,60,0.3)}
+.phase-btn{width:100%;background:none;border:none;cursor:pointer;padding:13px 14px;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:inherit}
+.phase-meta{font-size:9px;color:var(--muted);letter-spacing:2px;margin-bottom:2px}
+.phase-title{color:#fff;font-size:15px;font-weight:700}
+.phase-desc{color:#555;font-size:11px;margin-top:2px}
+.phase-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.phase-dots{display:flex;gap:4px}
+.pdot{width:8px;height:8px;border-radius:50%}
+.phase-arr{color:rgba(251,146,60,0.4);font-size:11px}
+.topics-wrap{border-top:1px solid rgba(255,255,255,0.05);padding:10px 12px 12px;display:none}
+.topics-wrap.open{display:block}
+.topic-card{border-radius:8px;margin-bottom:7px;overflow:hidden;border:1px solid rgba(255,255,255,0.05);background:rgba(255,255,255,0.02);transition:all .2s}
+.topic-header{display:flex;align-items:center;gap:9px;padding:10px 11px;cursor:pointer}
+.topic-check{width:22px;height:22px;border-radius:5px;flex-shrink:0;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#000;transition:all .2s;cursor:pointer}
+.topic-info{flex:1;min-width:0}
+.topic-sub{font-size:9px;letter-spacing:2px;margin-bottom:2px}
+.topic-name{font-size:13px;color:var(--text);transition:all .2s}
+.topic-name.done{color:#555;text-decoration:line-through}
+.topic-right{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.topic-h{font-size:10px;color:#444}
+.topic-tc{font-size:10px}
+.topic-arr{color:#333;font-size:11px}
+.topic-detail{padding:0 11px 12px;border-top:1px solid rgba(255,255,255,0.04);display:none}
+.topic-detail.open{display:block}
+.topic-detail p{color:#888;font-size:12px;line-height:1.8;margin-top:10px;margin-bottom:10px}
+.tasks-lbl{font-size:9px;letter-spacing:3px;margin-bottom:8px}
+.task-row{display:flex;gap:8px;align-items:flex-start;padding:7px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,0.03)}
+.task-row:last-child{border-bottom:none}
+.task-ck{width:16px;height:16px;border-radius:3px;flex-shrink:0;margin-top:2px;border:1.5px solid;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:bold;color:#000;transition:all .2s}
+.task-text{font-size:12px;color:#aaa;line-height:1.5;transition:all .2s}
+.task-text.done{color:#444;text-decoration:line-through}
+.sub-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:20px}
+.sub-card{border-radius:8px;padding:12px 13px;border:1px solid}
+.sub-name{font-size:11px;font-weight:bold;margin-bottom:3px}
+.sub-stat{font-size:10px;color:var(--muted);margin-bottom:7px}
+.sub-bar{height:3px;background:rgba(255,255,255,0.07);border-radius:2px;overflow:hidden}
+.sub-bar-fill{height:100%;border-radius:2px;transition:width .4s}
+.cl-ph{margin-bottom:20px}
+.cl-ph-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.cl-ph-num{font-size:9px;color:var(--accent);letter-spacing:2px}
+.cl-ph-name{color:var(--text);font-weight:700;font-size:13px}
+.cl-ph-period{color:#444;font-size:11px}
+.cl-topic{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:5px;border-radius:8px;cursor:pointer;border:1px solid rgba(255,255,255,0.05);background:rgba(255,255,255,0.02);transition:all .15s}
+.cl-ck{width:22px;height:22px;border-radius:5px;flex-shrink:0;border:2px solid;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold;color:#000}
+.cl-info{flex:1;min-width:0}
+.cl-sub{font-size:9px;letter-spacing:2px;margin-bottom:2px}
+.cl-name{font-size:13px;color:var(--text);transition:all .2s}
+.cl-name.done{color:#444;text-decoration:line-through}
+.cl-h{font-size:11px;color:#444;flex-shrink:0}
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:22px}
+.wday{border-radius:8px;padding:9px 6px;border:1px solid var(--border);background:var(--surface)}
+.wday.we{background:rgba(251,146,60,0.04);border-color:rgba(251,146,60,0.18)}
+.wday-lbl{text-align:center;font-weight:700;font-size:13px;margin-bottom:7px}
+.wslot{font-size:9px;padding:2px 0;line-height:1.5;border-bottom:1px solid rgba(255,255,255,0.04)}
+.wslot:last-child{border-bottom:none}
+.month-item{display:flex;gap:10px;padding:11px 13px;margin-bottom:6px;background:var(--surface);border:1px solid var(--border);border-radius:8px}
+.m-period{font-size:9px;color:var(--accent);min-width:60px;padding-top:2px;flex-shrink:0}
+.m-title{color:var(--text);font-size:13px;font-weight:700;margin-bottom:5px}
+.m-tags{display:flex;gap:4px;flex-wrap:wrap}
+.m-tag{font-size:9px;border-radius:4px;padding:2px 6px;border:1px solid}
+.m-cnt{font-size:10px;color:#444;flex-shrink:0}
+.stats-top{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:22px}
+.stat-card{border-radius:10px;padding:15px 12px;text-align:center;border:1px solid;background:var(--surface)}
+.stat-val{font-size:24px;font-weight:700}
+.stat-lbl{font-size:11px;color:var(--text);margin-top:4px}
+.stat-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.section-title{color:var(--text);font-size:13px;font-weight:700;margin-bottom:14px}
+.bar-row{margin-bottom:13px}
+.bar-hd{display:flex;justify-content:space-between;margin-bottom:5px}
+.bar-nm{font-size:12px}
+.bar-cnt{font-size:10px;color:var(--muted)}
+.bar-track{height:6px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px;transition:width .5s}
+.ph-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.ph-bar-num{font-size:9px;color:var(--accent);min-width:46px}
+.ph-bar-nm{color:#888;font-size:11px;min-width:70px}
+.ph-bar-track{flex:1;height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden}
+.ph-bar-fill{height:100%;background:var(--accent);border-radius:2px;transition:width .5s}
+.ph-bar-pct{font-size:10px;color:#444;min-width:32px;text-align:right}
+.motive{margin-top:22px;padding:16px;background:linear-gradient(135deg,rgba(251,146,60,0.08),rgba(251,191,36,0.04));border:1px solid rgba(251,146,60,0.2);border-radius:10px}
+.motive-title{color:var(--accent);font-size:12px;font-weight:bold;margin-bottom:6px}
+.motive-body{color:#888;font-size:12px;line-height:1.7}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1E2433;border:1px solid rgba(255,255,255,0.12);border-radius:24px;padding:10px 22px;font-size:13px;color:var(--text);z-index:999;box-shadow:0 4px 24px rgba(0,0,0,0.5);pointer-events:none;white-space:nowrap;display:none}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:900;display:none;align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.modal{background:#161B27;border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:26px 24px;max-width:320px;width:100%;text-align:center}
+.modal h3{color:#fff;margin-bottom:8px;font-size:16px}
+.modal p{color:#666;font-size:13px;margin-bottom:22px;line-height:1.6}
+.modal-btns{display:flex;gap:10px;justify-content:center}
+.btn-cancel{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 20px;color:var(--text);cursor:pointer;font-size:13px;font-family:inherit}
+.btn-reset-confirm{background:#EF4444;border:none;border-radius:8px;padding:10px 20px;color:#fff;cursor:pointer;font-size:13px;font-weight:bold;font-family:inherit}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <div class="header-meta">北見工業大学 · 先端材料物質工学コース 3年</div>
+      <div class="header-title">化学 + 数学・解析<br><span>学習ロードマップ</span></div>
+      <div class="header-sub">2025年4月〜2026年3月 · 有機系研究室配属を目指して</div>
+    </div>
+    <div class="header-right">
+      <div id="saveBadge" class="save-badge save-saved">💾 保存済み</div>
+      <button class="btn-sm" onclick="openReset()">リセット</button>
+    </div>
+  </div>
+  <div class="prog-row">
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <span class="prog-label" id="progLabel">0/18 0%</span>
+    <span class="prog-hours" id="progHours">⏱0/268h</span>
+  </div>
+  <div class="chips" id="chips"></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('roadmap',this)">🗺 ロードマップ</button>
+  <button class="tab" onclick="switchTab('checklist',this)">✅ チェックリスト</button>
+  <button class="tab" onclick="switchTab('schedule',this)">📅 スケジュール</button>
+  <button class="tab" onclick="switchTab('stats',this)">📊 統計</button>
+</div>
+
+<div class="content">
+  <div class="tab-pane active" id="tab-roadmap">
+    <div class="banner">
+      <div class="banner-emoji">🧪</div>
+      <div>
+        <div class="banner-title">有機系志望 特記事項</div>
+        <div class="banner-body"><strong>Phase 3〜4の有機化学</strong>（反応機構・芳香族・合成戦略）を最優先に。テイラー展開は量子化学・物性の理解に直結するため並走推奨。推奨：ウォーレン有機化学 / マクマリー有機化学</div>
+      </div>
+    </div>
+    <div id="roadmapList"></div>
+  </div>
+  <div class="tab-pane" id="tab-checklist">
+    <div class="sub-grid" id="subGrid"></div>
+    <div id="checklistBody"></div>
+  </div>
+  <div class="tab-pane" id="tab-schedule">
+    <p style="color:var(--muted);font-size:12px;margin-bottom:16px;line-height:1.8">週8〜10時間を目安にしたモデルプランです。授業・レポートの繁忙に合わせて調整してください。</p>
+    <div class="week-grid" id="weekGrid"></div>
+    <div id="monthList"></div>
+  </div>
+  <div class="tab-pane" id="tab-stats">
+    <div class="stats-top" id="statsTop"></div>
+    <div class="section-title">科目別進捗</div>
+    <div id="subBars"></div>
+    <div class="section-title" style="margin-top:20px">フェーズ別進捗</div>
+    <div id="phaseBars"></div>
+    <div class="motive" id="motive"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="overlay" id="resetModal">
+  <div class="modal">
+    <div style="font-size:24px;margin-bottom:10px">⚠️</div>
+    <h3>進捗をリセットしますか？</h3>
+    <p>チェックがすべて消えます。<br>この操作は取り消せません。</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeReset()">キャンセル</button>
+      <button class="btn-reset-confirm" onclick="doReset()">リセットする</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+var SUBJECTS={math:{label:'数学・解析',color:'#38BDF8'},inorg:{label:'無機化学',color:'#A78BFA'},anal:{label:'分析化学',color:'#34D399'},org:{label:'有機化学',color:'#FB923C'},phys:{label:'物性化学',color:'#F472B6'},res:{label:'研究準備',color:'#FBBF24'}};
+var phases=[
+{id:1,period:'4月〜5月',title:'土台を作る',desc:'3年後期・研究室配属に向けた基礎の再整備',topics:[
+{id:'m1',sub:'math',name:'数学III 微積分の再確認',hours:18,detail:'合成関数・逆関数の微分、対数微分法、積分（置換・部分積分）。大学指定テキストで。',tasks:['極限と連続性の定義を言葉で説明できる','合成関数の微分を計算できる','置換積分・部分積分を自力で解ける']},
+{id:'m2',sub:'math',name:'数列・級数・収束',hours:12,detail:'等比・等差から収束判定（比率試験・根試験）まで。テイラー展開の前提知識として必須。',tasks:['数列の収束・発散を判定できる','比率試験・根試験を使える','収束半径の概念を理解する']},
+{id:'i1',sub:'inorg',name:'原子構造・周期表・化学結合',hours:14,detail:'電子配置、有効核電荷、電気陰性度。共有・イオン・金属結合の違いと材料への影響。',tasks:['電子配置を書ける','結合の種類を材料特性と結びつけられる','周期表の傾向を予測できる']}
+]},
+{id:2,period:'6月〜7月',title:'解析学の核心',desc:'テイラー展開まで一気に到達。化学への応用と並走',topics:[
+{id:'m3',sub:'math',name:'平均値定理・テイラー展開',hours:20,detail:'ロルの定理→平均値定理→テイラーの定理→マクローリン展開。sin,cos,exp,lnの展開を導出から理解する。',tasks:['平均値定理を証明できる','マクローリン展開を4項まで求められる','展開の収束半径を計算できる']},
+{id:'a1',sub:'anal',name:'定量分析の基礎（滴定・誤差論）',hours:12,detail:'酸塩基・沈殿・酸化還元滴定。有効数字・誤差伝播は実験レポートでも必須。',tasks:['当量点の計算ができる','誤差伝播の式を使える','標準試料の選び方を説明できる']},
+{id:'i2',sub:'inorg',name:'錯体化学・配位化合物',hours:14,detail:'配位子場理論（結晶場・MO法の入口）、幾何異性体・光学異性体。有機金属触媒の理解にも直結。',tasks:['配位数と幾何構造の対応を書ける','d軌道分裂を説明できる','錯体の命名ができる']}
+]},
+{id:3,period:'8月〜9月',title:'有機化学の入口',desc:'有機系研究室を狙うなら最重要フェーズ。夏休みをフル活用',topics:[
+{id:'o1',sub:'org',name:'有機化合物の分類・命名・立体化学',hours:16,detail:'IUPAC命名法、キラリティー、R/S配置、エナンチオマー・ジアステレオマー。立体化学は有機合成の命。',tasks:['R/S配置を正確に決められる','Fisher/Newman投影式を相互変換できる','meso体を見分けられる']},
+{id:'o2',sub:'org',name:'反応機構の基礎（SN1/SN2・E1/E2）',hours:20,detail:'電子の動き（矢印）を使った機構の書き方。SN1 vs SN2の選択則（基質・求核剤・溶媒）。',tasks:['電子の矢印を正しく書ける','SN1/SN2の反応条件を見分けられる','E/Z生成物の予測ができる']},
+{id:'m4',sub:'math',name:'多変数関数の微分・偏微分',hours:14,detail:'偏微分・全微分・連鎖律。熱力学（ΔG,ΔH,ΔS）や量子化学で頻繁に登場。',tasks:['偏微分を計算できる','全微分の式を書ける','熱力学の式にテイラー展開・偏微分を応用できる']}
+]},
+{id:4,period:'10月〜11月',title:'有機化学を深める',desc:'官能基別反応と芳香族。合成設計の思考力を養う',topics:[
+{id:'o3',sub:'org',name:'官能基別反応（アルコール・カルボニル・カルボン酸）',hours:22,detail:'酸化・還元・エステル化・アルドール縮合。ウォーレン/マクマリーを章ごとに進める。',tasks:['アルドール縮合の機構を書ける','エステル化・加水分解を説明できる','NaBH4 vs LiAlH4の使い分けを理解する']},
+{id:'o4',sub:'org',name:'芳香族化学（EAS・NAS）',hours:18,detail:'共鳴安定化、求電子置換反応（ニトロ化・ハロゲン化・フリーデル-クラフツ）、置換基効果。',tasks:['共鳴構造を書ける','置換基効果による反応位置を予測できる','NASの条件と機構を説明できる']},
+{id:'a2',sub:'anal',name:'機器分析（IR・UV-Vis・NMR入門）',hours:16,detail:'IR:官能基の吸収帯。UV-Vis:共役系との関係。NMR:¹H NMRのシフト・積分・結合定数。',tasks:['IRで主要官能基を同定できる','¹H NMRのスペクトルを読めるようになる','UV-Visから共役の長さを推定できる']}
+]},
+{id:5,period:'12月〜1月',title:'物性化学・材料へのつながり',desc:'コース専門・材料工学の視点から化学をつなぎ直す',topics:[
+{id:'p1',sub:'phys',name:'量子化学入門（波動関数・軌道）',hours:18,detail:'シュレーディンガー方程式の概要、水素原子の軌道、LCAO-MO法。有機分子のHOMO/LUMO理解に必要。',tasks:['原子軌道のエネルギー順序を説明できる','π共役系のHOMO/LUMOを図示できる','FMO理論の基本的な見方を知る']},
+{id:'p2',sub:'phys',name:'固体化学・結晶構造・バンド理論',hours:16,detail:'金属・半導体・絶縁体の分類、ブリルアンゾーン入門。材料工学コース必須の内容。',tasks:['バンドギャップと電気伝導性を結びつけられる','代表的な結晶構造（NaCl,ZnSなど）を書ける','半導体のドーピング効果を説明できる']},
+{id:'o5',sub:'org',name:'有機合成戦略（レトロ合成）',hours:14,detail:'逆合成解析（retrosynthesis）の考え方。切断位置の選び方、保護基の概念。研究室配属後に直結。',tasks:['簡単な目標分子を2〜3ステップで逆合成できる','保護基が必要な場面を判断できる','合成問題を5問解く']}
+]},
+{id:6,period:'2月〜3月',title:'研究室配属に向けた準備',desc:'有機系研究室を視野に。論文読解・実験設計・自己PR',topics:[
+{id:'r1',sub:'res',name:'英語論文の読み方（有機合成系）',hours:14,detail:'JACS・Angew.Chem.の短報を月2本以上読む習慣。Abstract→Introduction→Resultsで要点をつかむ。',tasks:['有機化学論文のAbstractを15分で要約できる','反応条件表（Table）の読み方を習得する','読んだ論文を3行でノートに記録']},
+{id:'r2',sub:'res',name:'研究室調査・訪問準備',hours:8,detail:'北見工大・先端材料の有機系・材料系研究室を調べる。興味ある先生の最近の論文を読んでおく。',tasks:['候補研究室を3つリストアップする','各研究室の直近テーマを把握する','質問リストを作って研究室訪問に備える']},
+{id:'r3',sub:'res',name:'総復習・弱点の補強',hours:16,detail:'有機化学の反応機構・合成、解析学の問題演習を重点的に。模擬的な口頭試問（自問自答）も効果的。',tasks:['有機化学の主要反応を30個フラッシュカードにまとめる','テイラー展開を使う問題を5問解く','1年間の学習ノートを整理する']}
+]}
+];
+var WEEK=[
+{day:'月',we:false,slots:[{sub:'math',text:'数学演習 1h'},{sub:'org',text:'有機 読解 30min'}]},
+{day:'火',we:false,slots:[{sub:'inorg',text:'無機/分析 1h'},{sub:'math',text:'演習 30min'}]},
+{day:'水',we:false,slots:[{sub:'org',text:'有機 機構練習 1h'}]},
+{day:'木',we:false,slots:[{sub:'math',text:'数学・解析 1h'},{sub:'phys',text:'物性 30min'}]},
+{day:'金',we:false,slots:[{sub:'org',text:'有機 1h'},{sub:'res',text:'論文 30min'}]},
+{day:'土',we:true,slots:[{sub:'org',text:'有機 集中 2h'},{sub:'math',text:'まとめ 1h'}]},
+{day:'日',we:true,slots:[{sub:'res',text:'振り返り 30min'}]}
+];
+
+var STORAGE_KEY='kit_roadmap_v1';
+var checked={},taskChecked={},openPhaseId=1,openTopicId=null,saveTimer=null;
+var allTopics=phases.reduce(function(a,p){return a.concat(p.topics);},[]);
+var totalH=allTopics.reduce(function(s,t){return s+t.hours;},0);
+
+function loadState(){try{var r=localStorage.getItem(STORAGE_KEY);if(r){var d=JSON.parse(r);checked=d.checked||{};taskChecked=d.taskChecked||{};}}catch(e){}}
+function saveState(){
+  var b=document.getElementById('saveBadge');
+  b.className='save-badge save-saving';b.textContent='⏳ 保存中';
+  clearTimeout(saveTimer);
+  saveTimer=setTimeout(function(){
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify({checked:checked,taskChecked:taskChecked}));b.className='save-badge save-saved';b.textContent='💾 保存済み';}
+    catch(e){b.textContent='❌ エラー';}
+  },500);
+}
+function getDone(){return allTopics.filter(function(t){return checked[t.id];}).length;}
+function getDoneH(){return allTopics.filter(function(t){return checked[t.id];}).reduce(function(s,t){return s+t.hours;},0);}
+function getPct(){return Math.round(getDone()/allTopics.length*100);}
+function getSubStats(){return Object.keys(SUBJECTS).map(function(key){var meta=SUBJECTS[key];var ts=allTopics.filter(function(t){return t.sub===key;});return{key:key,meta:meta,total:ts.length,done:ts.filter(function(t){return checked[t.id];}).length,hours:ts.reduce(function(s,t){return s+t.hours;},0)};});}
+
+var toastTimer;
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.style.display='none';},2000);}
+
+function updateHeader(){
+  var done=getDone(),pct=getPct(),doneH=getDoneH();
+  document.getElementById('progFill').style.width=pct+'%';
+  document.getElementById('progLabel').textContent=done+'/'+allTopics.length+' '+pct+'%';
+  document.getElementById('progHours').textContent='⏱'+doneH+'/'+totalH+'h';
+  var chips=document.getElementById('chips');chips.innerHTML='';
+  getSubStats().forEach(function(s){
+    var c=document.createElement('div');c.className='chip';
+    c.style.cssText='color:'+s.meta.color+';border-color:'+s.meta.color+'44;background:'+s.meta.color+'11';
+    c.textContent=s.meta.label+' '+s.done+'/'+s.total;chips.appendChild(c);
+  });
+}
+
+function renderRoadmap(){
+  var list=document.getElementById('roadmapList');list.innerHTML='';
+  phases.forEach(function(phase,idx){
+    var phDone=phase.topics.filter(function(t){return checked[t.id];}).length;
+    var isOpen=openPhaseId===phase.id;
+    var wrap=document.createElement('div');wrap.className='phase-wrap';
+    var tl=document.createElement('div');tl.className='timeline';
+    var dot=document.createElement('div');dot.className='tl-dot';
+    dot.style.cssText='background:'+(phDone===phase.topics.length?'#FB923C':'rgba(251,146,60,0.1)')+';color:'+(phDone===phase.topics.length?'#000':'#FB923C');
+    dot.textContent=phDone===phase.topics.length?'✓':'0'+phase.id;
+    tl.appendChild(dot);
+    if(idx<phases.length-1){var ln=document.createElement('div');ln.className='tl-line';tl.appendChild(ln);}
+    var card=document.createElement('div');card.className='phase-card'+(isOpen?' open':'');
+    var btn=document.createElement('button');btn.className='phase-btn';
+    var dotsHtml=phase.topics.map(function(t){return '<div class="pdot" style="background:'+(checked[t.id]?SUBJECTS[t.sub].color:SUBJECTS[t.sub].color+'33')+';border:1px solid '+SUBJECTS[t.sub].color+'66"></div>';}).join('');
+    btn.innerHTML='<div style="flex:1;min-width:0"><div class="phase-meta">'+phase.period+'</div><div class="phase-title">'+phase.title+'</div><div class="phase-desc">'+phase.desc+'</div></div><div class="phase-right"><div class="phase-dots">'+dotsHtml+'</div><div class="phase-arr">'+(isOpen?'▲':'▼')+'</div></div>';
+    (function(pid,io){btn.onclick=function(){openPhaseId=io?null:pid;openTopicId=null;renderRoadmap();};})(phase.id,isOpen);
+    var tw=document.createElement('div');tw.className='topics-wrap'+(isOpen?' open':'');
+    phase.topics.forEach(function(topic){
+      var sub=SUBJECTS[topic.sub];
+      var tOpen=openTopicId===topic.id;
+      var taskCnt=topic.tasks.filter(function(_,i){return taskChecked[topic.id+'-t'+i];}).length;
+      var tc=document.createElement('div');tc.className='topic-card';
+      tc.style.cssText='background:'+(checked[topic.id]?sub.color+'11':'rgba(255,255,255,0.02)')+';border-color:'+(checked[topic.id]?sub.color+'44':'rgba(255,255,255,0.05)');
+      var th=document.createElement('div');th.className='topic-header';
+      var ck=document.createElement('div');ck.className='topic-check';
+      ck.style.cssText='border-color:'+sub.color+';background:'+(checked[topic.id]?sub.color:'transparent');
+      ck.textContent=checked[topic.id]?'✓':'';
+      (function(id){ck.onclick=function(e){e.stopPropagation();toggleTopic(id);};})(topic.id);
+      var tcHtml='<div class="topic-info"><div class="topic-sub" style="color:'+sub.color+'">'+sub.label+'</div><div class="topic-name'+(checked[topic.id]?' done':'')+'">'+topic.name+'</div></div><div class="topic-right"><span class="topic-h">'+topic.hours+'h</span>'+(taskCnt>0?'<span class="topic-tc" style="color:'+sub.color+'">'+taskCnt+'/'+topic.tasks.length+'</span>':'')+'<span class="topic-arr">'+(tOpen?'▲':'▼')+'</span></div>';
+      th.innerHTML=tcHtml;th.prepend(ck);
+      (function(id,to){th.onclick=function(){openTopicId=to?null:id;renderRoadmap();};})(topic.id,tOpen);
+      th.querySelector('.topic-check').onclick=ck.onclick;
+      var td=document.createElement('div');td.className='topic-detail'+(tOpen?' open':'');
+      var tasksHtml=topic.tasks.map(function(task,ti){
+        var tid=topic.id+'-t'+ti;
+        return '<div class="task-row" onclick="toggleTask(\''+tid+'\')"><div class="task-ck" style="border-color:'+(taskChecked[tid]?sub.color:'#444')+';background:'+(taskChecked[tid]?sub.color:'transparent')+'">'+(taskChecked[tid]?'✓':'')+'</div><span class="task-text'+(taskChecked[tid]?' done':'')+'">'+task+'</span></div>';
+      }).join('');
+      td.innerHTML='<p>'+topic.detail+'</p><div class="tasks-lbl" style="color:'+sub.color+'">TASKS</div>'+tasksHtml;
+      tc.appendChild(th);tc.appendChild(td);tw.appendChild(tc);
+    });
+    card.appendChild(btn);card.appendChild(tw);wrap.appendChild(tl);wrap.appendChild(card);list.appendChild(wrap);
+  });
+}
+
+function renderChecklist(){
+  var subStats=getSubStats();
+  document.getElementById('subGrid').innerHTML=subStats.map(function(s){return '<div class="sub-card" style="background:'+s.meta.color+'11;border-color:'+s.meta.color+'33"><div class="sub-name" style="color:'+s.meta.color+'">'+s.meta.label+'</div><div class="sub-stat">'+s.done+'/'+s.total+' 完了 · '+s.hours+'h</div><div class="sub-bar"><div class="sub-bar-fill" style="width:'+(s.total>0?s.done/s.total*100:0)+'%;background:'+s.meta.color+'"></div></div></div>';}).join('');
+  document.getElementById('checklistBody').innerHTML=phases.map(function(phase){
+    return '<div class="cl-ph"><div class="cl-ph-hd"><span class="cl-ph-num">Phase '+phase.id+'</span><span class="cl-ph-name">'+phase.title+'</span><span class="cl-ph-period">'+phase.period+'</span></div>'+phase.topics.map(function(topic){var sub=SUBJECTS[topic.sub];return '<div class="cl-topic" style="background:'+(checked[topic.id]?sub.color+'11':'rgba(255,255,255,0.02)')+';border-color:'+(checked[topic.id]?sub.color+'44':'rgba(255,255,255,0.05)')+ '" onclick="toggleTopic(\''+topic.id+'\')"><div class="cl-ck" style="border-color:'+sub.color+';background:'+(checked[topic.id]?sub.color:'transparent')+'">'+(checked[topic.id]?'✓':'')+'</div><div class="cl-info"><div class="cl-sub" style="color:'+sub.color+'">'+sub.label+'</div><div class="cl-name'+(checked[topic.id]?' done':'')+'">'+topic.name+'</div></div><span class="cl-h">'+topic.hours+'h</span></div>';}).join('')+'</div>';
+  }).join('');
+}
+
+function renderSchedule(){
+  document.getElementById('weekGrid').innerHTML=WEEK.map(function(day){return '<div class="wday'+(day.we?' we':'')+'"><div class="wday-lbl" style="color:'+(day.we?'#FB923C':'#38BDF8')+'">'+day.day+'</div>'+day.slots.map(function(s){return '<div class="wslot" style="color:'+(SUBJECTS[s.sub]?SUBJECTS[s.sub].color:'#aaa')+'">'+s.text+'</div>';}).join('')+'</div>';}).join('');
+  document.getElementById('monthList').innerHTML=phases.map(function(phase){var phDone=phase.topics.filter(function(t){return checked[t.id];}).length;return '<div class="month-item"><div class="m-period">'+phase.period+'</div><div style="flex:1;min-width:0"><div class="m-title">'+phase.title+'</div><div class="m-tags">'+phase.topics.map(function(t){return '<span class="m-tag" style="color:'+SUBJECTS[t.sub].color+';background:'+SUBJECTS[t.sub].color+'11;border-color:'+SUBJECTS[t.sub].color+'44;opacity:'+(checked[t.id]?.35:1)+';text-decoration:'+(checked[t.id]?'line-through':'none')+'">'+t.name+'</span>';}).join('')+'</div></div><div class="m-cnt">'+phDone+'/'+phase.topics.length+'</div></div>';}).join('');
+}
+
+function renderStats(){
+  var done=getDone(),doneH=getDoneH(),pct=getPct();
+  var allTaskIds=allTopics.reduce(function(a,t){return a.concat(t.tasks.map(function(_,i){return t.id+'-t'+i;}));} ,[]);
+  var tasksDone=allTaskIds.filter(function(id){return taskChecked[id];}).length;
+  document.getElementById('statsTop').innerHTML=[
+    {val:pct+'%',label:'全体達成率',sub:done+'/'+allTopics.length+' 単元',col:'#FB923C'},
+    {val:doneH+'h',label:'学習済み時間',sub:'残り '+(totalH-doneH)+'h',col:'#38BDF8'},
+    {val:tasksDone+'',label:'完了タスク数',sub:'全'+allTaskIds.length+'タスク',col:'#34D399'},
+    {val:(Math.round(doneH/totalH*100)||0)+'%',label:'時間達成率',sub:totalH+'hプログラム',col:'#A78BFA'}
+  ].map(function(s){return '<div class="stat-card" style="border-color:'+s.col+'33"><div class="stat-val" style="color:'+s.col+'">'+s.val+'</div><div class="stat-lbl">'+s.label+'</div><div class="stat-sub">'+s.sub+'</div></div>';}).join('');
+  document.getElementById('subBars').innerHTML=getSubStats().map(function(s){return '<div class="bar-row"><div class="bar-hd"><span class="bar-nm" style="color:'+s.meta.color+'">'+s.meta.label+'</span><span class="bar-cnt">'+s.done+'/'+s.total+' ('+s.hours+'h)</span></div><div class="bar-track"><div class="bar-fill" style="width:'+(s.total>0?s.done/s.total*100:0)+'%;background:'+s.meta.color+'"></div></div></div>';}).join('');
+  document.getElementById('phaseBars').innerHTML=phases.map(function(phase){var d=phase.topics.filter(function(t){return checked[t.id];}).length;var p=Math.round(d/phase.topics.length*100);return '<div class="ph-bar-row"><span class="ph-bar-num">Phase '+phase.id+'</span><span class="ph-bar-nm">'+phase.title+'</span><div class="ph-bar-track"><div class="ph-bar-fill" style="width:'+p+'%"></div></div><span class="ph-bar-pct">'+p+'%</span></div>';}).join('');
+  var keyMap=pct===0?0:pct<25?0:pct<50?25:pct<75?50:pct<100?75:100;
+  var titles={0:'🚀 さあ始めよう！',25:'💪 いいスタート！継続が力',50:'🔥 順調に進んでいます！',75:'⚡ 折り返し地点を超えた！',100:'🏆 全課題コンプリート！'};
+  var bodies={0:'Phase 1の微積分から始めましょう。毎日少しずつが最強の戦略です。',25:'有機化学のPhase 3・4が山場です。夏休みを使って一気に進めるのが理想的です。',50:'残りの有機合成・物性・研究準備を押さえれば配属面談でも自信を持って話せます。',75:'残りの有機合成・物性・研究準備を押さえれば配属面談でも自信を持って話せます。',100:'お疲れ様でした！研究室でも存分に力を発揮してください。'};
+  document.getElementById('motive').innerHTML='<div class="motive-title">'+titles[keyMap]+'</div><div class="motive-body">'+bodies[keyMap]+'</div>';
+}
+
+function renderAll(){updateHeader();renderRoadmap();renderChecklist();renderSchedule();renderStats();}
+
+function toggleTopic(id){checked[id]=!checked[id];if(checked[id])showToast('✅ 完了！');saveState();renderAll();}
+function toggleTask(id){taskChecked[id]=!taskChecked[id];saveState();renderAll();}
+function switchTab(name,el){document.querySelectorAll('.tab-pane').forEach(function(p){p.classList.remove('active');});document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});document.getElementById('tab-'+name).classList.add('active');el.classList.add('active');}
+function openReset(){document.getElementById('resetModal').classList.add('show');}
+function closeReset(){document.getElementById('resetModal').classList.remove('show');}
+function doReset(){checked={};taskChecked={};closeReset();saveState();renderAll();showToast('🔄 リセットしました');}
+
+loadState();
+renderAll();
+</script>
+</body>
+</html>
